@@ -1,0 +1,25 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip
+        run: unzip -o light_bloom_source.zip
+      - name: Compile
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_LATEST_HOME/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28
+          cmake --build build --target light_bloom -j
+      - name: Package
+        run: |
+          mkdir -p light_bloom/config
+          cp "$(find build -name liblight_bloom.so | head -n1)" manifest.json light_bloom/
+          cp config.json light_bloom/config/
+          zip -r light_bloom.levipack light_bloom
+      - uses: actions/upload-artifact@v4
+        with:
+          name: light_bloom
+          path: light_bloom.levipack
