@@ -6,7 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unzip
-        run: unzip -o light_bloom_source.zip
+        run: unzip -o neo_bloom.zip
       - name: Install NDK
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;28.2.13676358"
       - name: Compile
@@ -14,14 +14,14 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_TOOLCHAIN_FILE=$ANDROID_HOME/ndk/28.2.13676358/build/cmake/android.toolchain.cmake \
             -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28
-          cmake --build build --target light_bloom
+          cmake --build build --target neo_bloom
       - name: Package
         run: |
-          mkdir -p light_bloom/config
-          cp "$(find build -name liblight_bloom.so | head -n1)" manifest.json light_bloom/
-          cp config.json light_bloom/config/
-          zip -r light_bloom.levipack light_bloom
+          mkdir -p neo_bloom/config
+          cp "$(find build -name libneo_bloom.so | head -n1)" manifest.json neo_bloom/
+          cp config.json neo_bloom/config/
+          zip -r neo_bloom.levipack neo_bloom
       - uses: actions/upload-artifact@v4
         with:
-          name: light_bloom
-          path: light_bloom.levipack
+          name: neo_bloom
+          path: neo_bloom.levipack
